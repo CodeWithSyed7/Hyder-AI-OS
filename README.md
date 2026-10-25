@@ -1,12 +1,15 @@
-# Hyder OS — Next-Gen Autonomous AI Desktop Operating System
+# Hyder OS — Next-Gen Autonomous AI Desktop Operating System (v1.0.0 Final Release)
 
+[![Release](https://img.shields.io/badge/Release-v1.0.0--Final-success.svg)](./GITHUB_RELEASE_GUIDE.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19.2-cyan.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6.2-purple.svg)](https://vitejs.dev/)
 [![Gemini](https://img.shields.io/badge/Google_Gemini-3.8_Flash-orange.svg)](https://ai.google.dev/)
 [![Architecture](https://img.shields.io/badge/Architecture-Dual--Engine_Hybrid-emerald.svg)](./ARCHITECTURE.md)
 
-Hyder OS is a futuristic, JARVIS-inspired autonomous desktop AI operating system that combines cloud cognitive reasoning with native local computer interaction, real-time screen sharing, interactive SVG visual guidance overlays, self-healing process supervision, and background skill intelligence.
+Hyder OS is a futuristic, JARVIS-inspired autonomous desktop AI operating system that combines cloud cognitive reasoning with native local computer interaction, real-time screen sharing, interactive SVG visual guidance overlays, self-healing process supervision, ultra-responsive multilingual voice (Roman Urdu/Urdu/English), and background skill intelligence.
+
+> 📦 **Publishing to GitHub:** See [GITHUB_RELEASE_GUIDE.md](./GITHUB_RELEASE_GUIDE.md) or run `./publish-to-github.sh <repo-url>` (Linux/Mac) or `publish-to-github.bat <repo-url>` (Windows).
 
 ---
 

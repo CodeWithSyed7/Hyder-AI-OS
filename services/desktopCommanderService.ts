@@ -126,7 +126,8 @@ export class DesktopCommanderClient {
     }
 
     try {
-      this.ws = new WebSocket(this.wsUrl);
+      const authenticatedWsUrl = `${this.wsUrl}?token=${encodeURIComponent(this.token)}`;
+      this.ws = new WebSocket(authenticatedWsUrl);
       this.ws.onmessage = (e) => {
         try {
           const parsed = JSON.parse(e.data);

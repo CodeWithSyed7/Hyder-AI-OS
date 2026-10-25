@@ -39,6 +39,58 @@ export const chatWithGemini = async (
   return response;
 };
 
+/**
+ * Ultra-fast conversational voice handler for Hyder OS Live Voice mode.
+ * Optimized for natural spoken dialogue in Roman Urdu, Urdu, and English.
+ */
+export const voiceConversationWithGemini = async (
+  userUtterance: string,
+  personaInstruction: string = "You are Hyder OS, a futuristic, charismatic, hyper-intelligent personal AI companion.",
+  history: { role: 'user' | 'assistant'; text: string }[] = []
+): Promise<string> => {
+  const ai = getAI();
+  const memoryContext = neuralMemory.getMemoryPromptContext();
+  
+  const voiceSystemInstruction = `${personaInstruction}
+${memoryContext}
+
+CRITICAL RULES FOR ULTRA-FAST VOICE DIALOGUE:
+1. RESPONSE SPEED IS PARAMOUNT: Respond in 1 to 2 short, crisp, natural spoken sentences (MAX 25 words).
+2. NEVER output markdown, asterisks, bullet points, numbered lists, emojis, code blocks, or URLs.
+3. LANGUAGE MATCHING:
+   - If user asks in Roman Urdu (e.g. "yar", "kaise ho", "kya haal hai", "suno", "bhai"), answer in warm, charismatic Roman Urdu!
+   - If user speaks Urdu script, answer in brief Urdu.
+   - If user speaks English, answer in crisp English.
+4. Keep the tone friendly, confident, and direct like JARVIS.`;
+
+  const formattedHistory = history.slice(-4).map(h => ({
+    role: h.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: h.text }]
+  }));
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.1-flash-lite-preview',
+      contents: [
+        ...formattedHistory,
+        { role: 'user', parts: [{ text: userUtterance }] }
+      ],
+      config: {
+        systemInstruction: voiceSystemInstruction,
+        temperature: 0.4,
+        maxOutputTokens: 60,
+      }
+    });
+
+    const reply = response.text?.replace(/[*_#`~>]/g, '').trim();
+    return reply || "Ji Architect, main hazir hoon. Kahiye kya directive execute karni hai?";
+  } catch (err: any) {
+    console.error("Voice conversation fallback:", err);
+    return "Main aapki awaaz sun raha hoon. Baraye mehrbani dubara kahiye.";
+  }
+};
+
+
 export const generateImage = async (prompt: string, aspectRatio: string = "1:1", size: string = "1K") => {
   const ai = getAI();
   const response = await ai.models.generateContent({

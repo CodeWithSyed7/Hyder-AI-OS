@@ -132,9 +132,23 @@ const NeuralOrb: React.FC<NeuralOrbProps> = ({
 
     let animId: number;
     let time = 0;
+    let lastTime = performance.now();
 
-    const render = () => {
-      time += 0.015;
+    const render = (now: number = performance.now()) => {
+      // Pause completely if tab is not active to save battery & CPU
+      if (document.hidden) {
+        animId = requestAnimationFrame(render);
+        return;
+      }
+
+      // Throttle rendering to max 45fps (~22ms between frames) to prevent screen freezing
+      const elapsed = now - lastTime;
+      if (elapsed < 20) {
+        animId = requestAnimationFrame(render);
+        return;
+      }
+      lastTime = now;
+      time += 0.02;
 
       const target = stateWeightRef.current;
       // Smooth interpolation toward target state weights
@@ -194,7 +208,7 @@ const NeuralOrb: React.FC<NeuralOrbProps> = ({
         // Wave 1: Gentle moon-silver fluid wave
         ctx.beginPath();
         ctx.moveTo(cx - radius, h);
-        for (let x = cx - radius; x <= cx + radius; x += 3) {
+        for (let x = cx - radius; x <= cx + radius; x += 4) {
           const relX = x - cx;
           const y = baseWaterY + 
             Math.sin(relX * waveFreq + time * 1.4) * (waveAmp * 0.9) +
@@ -220,7 +234,7 @@ const NeuralOrb: React.FC<NeuralOrbProps> = ({
         // Wave 2: Sub-surface cool cyan caustic ripple
         ctx.beginPath();
         ctx.moveTo(cx - radius, h);
-        for (let x = cx - radius; x <= cx + radius; x += 3) {
+        for (let x = cx - radius; x <= cx + radius; x += 4) {
           const relX = x - cx;
           const y = (baseWaterY + 12) + 
             Math.sin(relX * (waveFreq * 1.3) - time * 1.8) * (waveAmp * 0.7) +
@@ -284,7 +298,7 @@ const NeuralOrb: React.FC<NeuralOrbProps> = ({
       }
     };
 
-    render();
+    animId = requestAnimationFrame(render);
 
     return () => {
       if (animId) cancelAnimationFrame(animId);

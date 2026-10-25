@@ -19,7 +19,13 @@ const HIGH_RISK_PATTERNS = [
   /\bgit\s+clean\s+-fdx\b/i,
   /\b(taskkill)\s+.*\/f\b/i,
   /\b(stop-process)\s+.*-force\b/i,
-  /\b(drop\s+database|truncate\s+table)\b/i
+  /\b(drop\s+database|truncate\s+table)\b/i,
+  // Obfuscation and Dynamic Execution Defenses
+  /-(enc|encodedcommand|e)\s+[A-Za-z0-9+/=]{10,}/i,
+  /\b(iex|invoke-expression)\b/i,
+  /(downloadstring|downloaddata|webrequest|iwr)[\s\S]*\|\s*(iex|powershell)/i,
+  /\[convert\]::frombase64string/i,
+  /(`[a-zA-Z]){3,}/i
 ];
 
 // Patterns that are Moderate (development actions)

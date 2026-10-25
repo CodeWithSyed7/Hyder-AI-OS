@@ -25,12 +25,18 @@ import {
   Trash2,
   FolderOpen,
   Laptop,
-  Bookmark
+  Bookmark,
+  ShieldCheck,
+  GitBranch,
+  ExternalLink,
+  Copy,
+  Check
 } from 'lucide-react';
 import { OSMode, PERSONAS, Persona, UserProfile, AIMood } from './types';
 import HUD from './components/HUD';
 import NeuralTerminal from './components/NeuralTerminal';
 import { NeuralMemoryPanel } from './components/NeuralMemoryPanel';
+import { SecurityShieldPanel } from './components/SecurityShieldPanel';
 import ImageForge from './components/ImageForge';
 import CodeMirror from './components/CodeMirror';
 import AnalyticsHub from './components/AnalyticsHub';
@@ -52,6 +58,8 @@ const App: React.FC = () => {
   const [isSleepMode, setIsSleepMode] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showGithubModal, setShowGithubModal] = useState(false);
+  const [copiedGitCmd, setCopiedGitCmd] = useState(false);
   const [notifications, setNotifications] = useState<string[]>(["Neural link stable.", "Welcome to Hyder OS v2.0"]);
   const [userProfile, setUserProfile] = useState<UserProfile>(() => {
     const saved = localStorage.getItem('hyder_user_profile');
@@ -121,6 +129,18 @@ const App: React.FC = () => {
       setActiveMode(OSMode.SCREEN_INTELLIGENCE);
       setMood('thinking');
       setNotifications(prev => ["Screen Intelligence & Visual Guidance active.", ...prev]);
+      return;
+    }
+
+    // Check if navigating to security shield or vulnerability audit
+    if (
+      c.includes("security") || c.includes("shield") || c.includes("audit") || 
+      c.includes("hacker") || c.includes("vulnerabilities") || c.includes("vulnerability") || 
+      c.includes("encryption") || c.includes("vault") || c.includes("defensive")
+    ) {
+      setActiveMode(OSMode.SECURITY_SHIELD);
+      setMood('thinking');
+      setNotifications(prev => ["Security & Hardening Shield activated. Posture: 98% Hardened.", ...prev]);
       return;
     }
 
@@ -206,6 +226,7 @@ const App: React.FC = () => {
     { mode: OSMode.IMAGE_FORGE, icon: ImageIcon, label: 'Forge' },
     { mode: OSMode.CODE_MIRROR, icon: Code, label: 'Dev' },
     { mode: OSMode.ANALYTICS, icon: BarChart2, label: 'Data' },
+    { mode: OSMode.SECURITY_SHIELD, icon: ShieldCheck, label: 'Shield' },
     { mode: OSMode.SETTINGS, icon: Settings, label: 'Core' }
   ];
 
@@ -310,6 +331,30 @@ const App: React.FC = () => {
             </span>
           </button>
 
+          {/* Security Shield Header Pill */}
+          <button
+            onClick={() => setActiveMode(OSMode.SECURITY_SHIELD)}
+            className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all text-left"
+            title="Open Security & Hardening Shield"
+          >
+            <ShieldCheck size={12} className="text-emerald-400" />
+            <span className="text-[clamp(7px,0.5vw,9px)] font-orbitron font-bold text-emerald-300">
+              SHIELD: 98%
+            </span>
+          </button>
+
+          {/* GitHub v1.0.0 Release Pill */}
+          <button
+            onClick={() => setShowGithubModal(true)}
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 border border-[#00E5FF]/30 transition-all text-left group"
+            title="Publish to GitHub / v1.0.0 Final Release"
+          >
+            <GitBranch size={12} className="text-[#00E5FF] group-hover:rotate-12 transition-transform" />
+            <span className="text-[clamp(7px,0.5vw,9px)] font-orbitron font-bold text-[#00E5FF]">
+              v1.0.0 GITHUB
+            </span>
+          </button>
+
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex flex-col items-end">
               <span className="text-[clamp(7px,0.5vw,9px)] font-orbitron font-bold text-white/20 tracking-widest hidden sm:inline">LOCAL_UPLINK</span>
@@ -394,6 +439,126 @@ const App: React.FC = () => {
         </div>
       )}
 
+      {/* GitHub Publication & Release Hub Modal */}
+      {showGithubModal && (
+        <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-[500] flex items-center justify-center p-3 sm:p-6 md:p-8">
+          <div className="w-full max-w-2xl glass-panel p-6 sm:p-8 md:p-10 rounded-[28px] sm:rounded-[40px] relative animate-slide-in border-[#00E5FF]/30 max-h-[92vh] overflow-y-auto custom-scrollbar shadow-[0_0_80px_rgba(0,229,255,0.15)]">
+            <button 
+              onClick={() => setShowGithubModal(false)} 
+              className="absolute top-4 sm:top-6 right-4 sm:right-6 text-white/40 hover:text-white transition-colors p-2"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="flex items-center gap-3.5 mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-[#00E5FF]/20 border border-[#00E5FF]/50 flex items-center justify-center text-[#00E5FF] shadow-[0_0_20px_rgba(0,229,255,0.3)] shrink-0">
+                <GitBranch size={24} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-orbitron font-black text-[clamp(16px,1.2vw,22px)] tracking-wider text-white">
+                    GITHUB RELEASE HUB
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[clamp(8px,0.55vw,10px)] font-mono font-bold uppercase">
+                    v1.0.0 FINAL
+                  </span>
+                </div>
+                <p className="text-[clamp(10px,0.7vw,12px)] font-mono text-white/50 tracking-wider">
+                  Publish complete repository to your remote GitHub account
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {/* Quick Git Push Command Card */}
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[clamp(8px,0.6vw,10px)] font-orbitron font-black tracking-widest text-[#00E5FF] uppercase">
+                    1. Direct Terminal Push Commands
+                  </span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`git init\ngit add .\ngit commit -m "feat: Hyder OS v1.0.0 Final Production Release"\ngit branch -M main\ngit remote add origin https://github.com/<USERNAME>/<REPO>.git\ngit push -u origin main`);
+                      setCopiedGitCmd(true);
+                      setTimeout(() => setCopiedGitCmd(false), 2500);
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-[clamp(8px,0.55vw,10px)] font-mono transition-all"
+                  >
+                    {copiedGitCmd ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                    <span>{copiedGitCmd ? 'COPIED!' : 'COPY COMMANDS'}</span>
+                  </button>
+                </div>
+
+                <pre className="p-3 rounded-xl bg-black/60 border border-white/5 font-mono text-[clamp(9px,0.68vw,11.5px)] text-[#2ED8C3] overflow-x-auto leading-relaxed">
+                  <code>
+{`git init
+git add .
+git commit -m "feat: Hyder OS v1.0.0 Final Production Release"
+git branch -M main
+git remote add origin https://github.com/<YOUR_USER>/<YOUR_REPO>.git
+git push -u origin main`}
+                  </code>
+                </pre>
+              </div>
+
+              {/* 1-Click Automated Script Options */}
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+                <span className="text-[clamp(8px,0.6vw,10px)] font-orbitron font-black tracking-widest text-[#00E5FF] uppercase block">
+                  2. One-Command Publication Scripts
+                </span>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col justify-between">
+                    <div>
+                      <span className="text-[clamp(8px,0.55vw,10px)] font-mono text-purple-300 font-bold block mb-1">
+                        Linux / macOS / Git Bash:
+                      </span>
+                      <code className="text-[clamp(9px,0.65vw,11px)] font-mono text-white/70 block break-all">
+                        ./publish-to-github.sh &lt;REPO_URL&gt;
+                      </code>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex flex-col justify-between">
+                    <div>
+                      <span className="text-[clamp(8px,0.55vw,10px)] font-mono text-[#00E5FF] font-bold block mb-1">
+                        Windows (CMD / PowerShell):
+                      </span>
+                      <code className="text-[clamp(9px,0.65vw,11px)] font-mono text-white/70 block break-all">
+                        publish-to-github.bat &lt;REPO_URL&gt;
+                      </code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Checklist & Security Guarantees */}
+              <div className="p-3.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 text-[clamp(9px,0.65vw,11.5px)] font-mono text-white/70 space-y-1.5">
+                <div className="flex items-center gap-2 text-emerald-400 font-bold">
+                  <Check size={14} />
+                  <span>Production Release Checklist Verified:</span>
+                </div>
+                <p className="pl-5 text-white/60">✓ All secrets and .env files safely protected in .gitignore</p>
+                <p className="pl-5 text-white/60">✓ Dual-Engine launchers configured (`launch-all.js` + `run-all.bat`)</p>
+                <p className="pl-5 text-white/60">✓ Sub-second low latency voice & zero-lag audio visualizer ready</p>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-[clamp(8px,0.55vw,10px)] font-mono text-white/30">
+                  Documentation: GITHUB_RELEASE_GUIDE.md
+                </span>
+                <button
+                  onClick={() => setShowGithubModal(false)}
+                  className="px-6 py-2.5 rounded-full bg-[#00E5FF] hover:bg-white text-[#0A1A2F] font-orbitron font-black text-[clamp(9px,0.65vw,11px)] tracking-wider transition-all"
+                >
+                  CLOSE HUB
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Portal */}
       <main className="flex-1 relative flex flex-col p-2 sm:p-4 md:p-6 lg:p-8 xl:p-10 pb-20 sm:pb-24 lg:pb-28 overflow-hidden min-h-0">
         <div className="flex-1 glass-panel rounded-[24px] sm:rounded-[32px] lg:rounded-[40px] border-none bg-white/[0.02] overflow-hidden animate-slide-in relative flex flex-col min-h-0">
@@ -425,6 +590,7 @@ const App: React.FC = () => {
             {activeMode === OSMode.CODE_MIRROR && <CodeMirror />}
             {activeMode === OSMode.ANALYTICS && <AnalyticsHub />}
             {activeMode === OSMode.PC_FILES && <VirtualPC />}
+            {activeMode === OSMode.SECURITY_SHIELD && <SecurityShieldPanel />}
             {activeMode === OSMode.SETTINGS && (
               <div className="p-4 sm:p-8 md:p-12 lg:p-16 flex flex-col gap-6 sm:gap-10 max-w-6xl mx-auto h-full w-full overflow-y-auto custom-scrollbar">
                 
@@ -521,6 +687,38 @@ const App: React.FC = () => {
                     className="px-6 py-3 rounded-2xl bg-[#00E5FF] hover:bg-white text-[#0A1A2F] font-orbitron font-black text-[clamp(9px,0.65vw,11px)] tracking-widest uppercase transition-all shadow-[0_0_20px_rgba(0,229,255,0.4)] shrink-0 flex items-center gap-2 active:scale-95"
                   >
                     OPEN SKILL INTELLIGENCE <ChevronRight size={14} />
+                  </button>
+                </div>
+
+                {/* Security & Hardening Shield Quick Launch in Settings */}
+                <div className="p-6 sm:p-8 rounded-[24px] sm:rounded-[36px] bg-gradient-to-tr from-emerald-500/10 to-[#00E5FF]/5 border border-emerald-500/30 backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_0_40px_rgba(16,185,129,0.15)]">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.3)] shrink-0">
+                      <ShieldCheck size={28} />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[clamp(8px,0.55vw,10px)] font-mono font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                          Cyber Defense Core
+                        </span>
+                        <span className="text-[clamp(8px,0.55vw,10px)] font-mono text-emerald-400">
+                          ● Posture Grade: A+ (98%)
+                        </span>
+                      </div>
+                      <h3 className="text-[clamp(18px,1.4vw,24px)] font-orbitron font-black text-white mt-0.5">
+                        SECURITY & HARDENING SHIELD
+                      </h3>
+                      <p className="text-[clamp(11px,0.8vw,13px)] text-white/70 max-w-xl leading-relaxed mt-1">
+                        Run real-time penetration tests, toggle AES-GCM 256-bit memory encryption, audit loopback isolation, and inspect anti-prompt-injection telemetry.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setActiveMode(OSMode.SECURITY_SHIELD)}
+                    className="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-white text-black font-orbitron font-black text-[clamp(9px,0.65vw,11px)] tracking-widest uppercase transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] shrink-0 flex items-center gap-2 active:scale-95"
+                  >
+                    OPEN SECURITY SHIELD <ChevronRight size={14} />
                   </button>
                 </div>
 

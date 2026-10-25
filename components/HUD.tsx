@@ -314,13 +314,14 @@ const HUD: React.FC<HUDProps> = ({
   ];
 
   const quickPrompts = [
+    { label: 'Security Shield (98%)', cmd: 'open security shield', icon: ShieldCheck },
     { label: 'Neural Memory', cmd: 'open neural memory', icon: Bookmark },
     { label: 'Scheduled Reminders', cmd: 'open scheduled reminders', icon: Clock },
     { label: 'Screen Intelligence', cmd: 'open screen intelligence', icon: Eye },
     { label: 'Desktop Commander', cmd: 'open desktop commander', icon: Laptop },
     { label: 'Skill Intelligence', cmd: 'open skill intelligence', icon: BrainCircuit },
     { label: 'Inspect Open Ports', cmd: 'what is using port 5173', icon: Zap },
-    { label: 'Locate Misplaced Files', cmd: 'find misplaced access keys', icon: FolderOpen },
+    { label: 'File Vault Studio', cmd: 'open files', icon: FolderOpen },
   ];
 
   return (

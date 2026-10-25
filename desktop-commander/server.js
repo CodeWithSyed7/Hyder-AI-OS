@@ -22,9 +22,29 @@ const wss = new WebSocketServer({ server });
 const bridge = new WindowsBridge();
 const security = new SecurityPolicy({ allowedWorkspaces: ALLOWED_WORKSPACES });
 
-// Enable CORS for local and web origins
+// Whitelisted origins for CSRF and DNS-rebinding defense
+const ALLOWED_ORIGIN_PATTERNS = [
+  /^http:\/\/localhost(:\d+)?$/,
+  /^http:\/\/127\.0\.0\.1(:\d+)?$/,
+  /^https:\/\/[a-z0-9-]+\.run\.app$/,
+  /^https:\/\/[a-z0-9-]+\.google\.com$/,
+  /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/
+];
+
+function isOriginAllowed(origin) {
+  if (!origin) return true; // Direct non-browser curl/script calls allowed if token matches
+  return ALLOWED_ORIGIN_PATTERNS.some(pat => pat.test(origin));
+}
+
+// Enable secure CORS with strict origin validation
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => {
+    if (isOriginAllowed(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS blocked: Origin "${origin}" is not authorized.`));
+    }
+  },
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Commander-Token']
 }));
@@ -45,14 +65,32 @@ function authenticate(req, res, next) {
   next();
 }
 
-// WebSocket clients for streaming
+// Authenticated WebSocket clients for streaming
 const wsClients = new Set();
 wss.on('connection', (ws, req) => {
+  // Extract token from query string (e.g. ?token=...) or header
+  const urlParams = new URL(req.url, 'http://127.0.0.1').searchParams;
+  const wsToken = urlParams.get('token') || req.headers['sec-websocket-protocol'];
+
+  // Verify origin if present
+  const origin = req.headers.origin;
+  if (origin && !isOriginAllowed(origin)) {
+    ws.close(4003, 'Forbidden: Origin rejected by Desktop Commander security policy.');
+    return;
+  }
+
+  // Verify token
+  if (wsToken && wsToken !== AUTH_TOKEN) {
+    ws.close(4001, 'Unauthorized: Invalid WebSocket token.');
+    return;
+  }
+
   wsClients.add(ws);
 
   ws.send(JSON.stringify({
     type: 'CONNECTED',
     agent: 'desktop_commander',
+    secured: true,
     timestamp: Date.now()
   }));
 

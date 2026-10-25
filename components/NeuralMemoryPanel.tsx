@@ -25,16 +25,20 @@ import {
   Zap, 
   ShieldCheck,
   Calendar,
-  Volume2
+  Volume2,
+  Lock,
+  Unlock
 } from 'lucide-react';
 import { MemoryItem, MemoryCategory, MemoryImportance, ChatMessage } from '../types';
 import { neuralMemory, NeuralMemoryEvent } from '../services/neuralMemoryService';
+import { cryptoVault } from '../services/cryptoVaultService';
 
 export const NeuralMemoryPanel: React.FC = () => {
   const [memories, setMemories] = useState<MemoryItem[]>(() => neuralMemory.getMemories());
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>(() => neuralMemory.getChatHistory());
   const [stats, setStats] = useState(() => neuralMemory.getStats());
   const [activeTab, setActiveTab] = useState<'bank' | 'reminders' | 'voice' | 'chat'>('bank');
+  const [isVaultActive, setIsVaultActive] = useState(() => cryptoVault.isEnabled());
   
   // Search & Filtering
   const [searchQuery, setSearchQuery] = useState('');
@@ -258,9 +262,13 @@ export const NeuralMemoryPanel: React.FC = () => {
                 NEURAL MEMORY & CONTEXT BANK
               </h2>
               
-              <span className="px-2.5 py-0.5 rounded-full text-[clamp(7.5px,0.5vw,9px)] font-mono font-bold uppercase tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                LocalStorage Synchronized
+              <span className={`px-2.5 py-0.5 rounded-full text-[clamp(7.5px,0.5vw,9px)] font-mono font-bold uppercase tracking-widest flex items-center gap-1.5 ${
+                isVaultActive 
+                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.3)]' 
+                  : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${isVaultActive ? 'bg-purple-400 animate-ping' : 'bg-emerald-400 animate-ping'}`}></span>
+                {isVaultActive ? 'AES-GCM 256-Bit Encrypted' : 'LocalStorage Synchronized'}
               </span>
             </div>
 
@@ -272,6 +280,23 @@ export const NeuralMemoryPanel: React.FC = () => {
 
         {/* Right: Quick Action Controls */}
         <div className="flex items-center gap-2 flex-wrap w-full lg:w-auto justify-start lg:justify-end">
+          <button
+            onClick={() => {
+              const next = !isVaultActive;
+              cryptoVault.setEncryptionEnabled(next);
+              setIsVaultActive(next);
+            }}
+            className={`px-3 py-2 rounded-xl font-orbitron font-bold text-[clamp(8px,0.55vw,9.5px)] uppercase tracking-wider transition-all flex items-center gap-1.5 border ${
+              isVaultActive 
+                ? 'bg-purple-500/20 text-purple-300 border-purple-500/40' 
+                : 'bg-white/5 hover:bg-white/10 text-white/70 border-white/10'
+            }`}
+            title="Toggle AES-GCM Encrypted Vault Mode"
+          >
+            {isVaultActive ? <Lock size={12} className="text-purple-400" /> : <Unlock size={12} />}
+            {isVaultActive ? 'VAULT ACTIVE' : 'ENCRYPT VAULT'}
+          </button>
+
           <button
             onClick={() => setShowAddModal(true)}
             className="px-3.5 py-2 rounded-xl bg-[#00E5FF] hover:bg-white text-[#0A1A2F] font-orbitron font-bold text-[clamp(8px,0.55vw,9.5px)] uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(0,229,255,0.3)] active:scale-95"

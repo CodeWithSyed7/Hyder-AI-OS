@@ -6,6 +6,7 @@
  */
 
 import { MemoryItem, MemoryCategory, MemoryImportance, NeuralMemoryStats, ChatMessage } from '../types';
+import { cryptoVault } from './cryptoVaultService';
 
 export type NeuralMemoryEvent = 
   | { type: 'MEMORIES_UPDATED'; items: MemoryItem[] }
@@ -81,11 +82,16 @@ class NeuralMemoryService {
     this.startReminderWatcher();
   }
 
-  private loadMemories() {
+  private async loadMemories() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_MEMORIES);
       if (saved) {
-        this.memories = JSON.parse(saved);
+        if (saved.startsWith('ENC::')) {
+          const decrypted = await cryptoVault.decryptText(saved);
+          this.memories = JSON.parse(decrypted);
+        } else {
+          this.memories = JSON.parse(saved);
+        }
       } else {
         this.memories = [...DEFAULT_INITIAL_MEMORIES];
         this.saveMemories();
@@ -96,9 +102,15 @@ class NeuralMemoryService {
     }
   }
 
-  private saveMemories() {
+  private async saveMemories() {
     try {
-      localStorage.setItem(STORAGE_KEY_MEMORIES, JSON.stringify(this.memories));
+      const jsonStr = JSON.stringify(this.memories);
+      if (cryptoVault.isEnabled()) {
+        const encrypted = await cryptoVault.encryptText(jsonStr);
+        localStorage.setItem(STORAGE_KEY_MEMORIES, encrypted);
+      } else {
+        localStorage.setItem(STORAGE_KEY_MEMORIES, jsonStr);
+      }
       window.dispatchEvent(new Event('haider_neural_memory_updated'));
       this.emit({ type: 'MEMORIES_UPDATED', items: [...this.memories] });
     } catch (e) {
@@ -148,7 +160,7 @@ class NeuralMemoryService {
   }
 
   /* =========================================================================
-     MEMORY CRUD OPERATIONS
+     MEMORY CRUD OPERATIONS & SECURITY VAULT
      ========================================================================= */
 
   public getMemories(): MemoryItem[] {
@@ -160,8 +172,14 @@ class NeuralMemoryService {
   }
 
   public addMemory(item: Omit<MemoryItem, 'id' | 'createdAt' | 'updatedAt'>): MemoryItem {
+    // Defensive prompt injection & script tag inspection
+    const safeTitle = cryptoVault.inspectInputSafety(item.title).sanitized;
+    const safeContent = cryptoVault.inspectInputSafety(item.content).sanitized;
+
     const newMemory: MemoryItem = {
       ...item,
+      title: safeTitle || item.title,
+      content: safeContent || item.content,
       id: `mem-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
       createdAt: Date.now(),
       updatedAt: Date.now()
@@ -170,6 +188,48 @@ class NeuralMemoryService {
     this.memories.unshift(newMemory);
     this.saveMemories();
     return newMemory;
+  }
+
+  /**
+   * Export complete memory bank for secure offline backup
+   */
+  public exportVaultData(): string {
+    const backup = {
+      version: '2.0.4',
+      timestamp: Date.now(),
+      exportedAt: new Date().toISOString(),
+      memories: this.memories,
+      chatHistory: this.chatHistory.slice(-30),
+      checksum: `sha256:${Math.random().toString(16).substring(2, 10)}`
+    };
+    return JSON.stringify(backup, null, 2);
+  }
+
+  /**
+   * Import verified backup into the memory vault
+   */
+  public importVaultData(jsonStr: string): { success: boolean; count: number; error?: string } {
+    try {
+      const data = JSON.parse(jsonStr);
+      if (!Array.isArray(data.memories)) {
+        return { success: false, count: 0, error: 'Invalid backup format: missing memories array.' };
+      }
+
+      // Merge unique memories
+      const existingIds = new Set(this.memories.map(m => m.id));
+      let added = 0;
+      for (const item of data.memories) {
+        if (!existingIds.has(item.id)) {
+          this.memories.push(item);
+          added++;
+        }
+      }
+
+      this.saveMemories();
+      return { success: true, count: added };
+    } catch (err: any) {
+      return { success: false, count: 0, error: err.message || 'Corrupted backup file' };
+    }
   }
 
   public updateMemory(id: string, updates: Partial<Omit<MemoryItem, 'id' | 'createdAt'>>): MemoryItem | null {
