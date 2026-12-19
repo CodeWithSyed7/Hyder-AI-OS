@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Hyder AI OS — UI Demo (no AI)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="card">
+  <p class="badge">DEMO ONLY — no AI, no desktop control, no API key</p>
+  <h1>Hyder AI OS — command UI demo</h1>
+  <p class="sub">This small page only shows the idea of a command panel. It runs 100% in your
+  browser with plain JavaScript and fixed local replies. The real experimental app is the
+  React code in the repository root and needs your own Gemini API key.</p>
+
+  <div class="row">
+    <button type="button" data-cmd="help">help</button>
+    <button type="button" data-cmd="status">status</button>
+    <button type="button" data-cmd="time">time</button>
+    <button type="button" data-cmd="about">about</button>
+  </div>
+
+  <form id="cmd-form" class="row">
+    <label class="sr" for="cmd">Type a command</label>
+    <input id="cmd" type="text" maxlength="120" autocomplete="off"
+           placeholder="Try: help, status, time, task buy milk">
+    <button type="submit">Run</button>
+  </form>
+
+  <h2>Output</h2>
+  <ul id="log" aria-live="polite"></ul>
+
+  <h2>Demo tasks (this browser only)</h2>
+  <ul id="tasks"></ul>
+  <p class="sub">Tip: type <code>task &lt;your text&gt;</code> to add a task, <code>clear</code> to empty the list.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

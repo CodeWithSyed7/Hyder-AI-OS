@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #070b14; color: #e8eef8; }
+.card { max-width: 760px; margin: 32px auto; padding: 28px; background: #0d1526; border: 1px solid #1d2c47; border-radius: 16px; }
+.badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #12315e; color: #9fd0ff; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+h1 { margin: 14px 0 8px; font-size: 30px; }
+h2 { margin: 24px 0 8px; font-size: 18px; color: #9fd0ff; }
+.sub { color: #a9bcd6; line-height: 1.55; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+button { padding: 10px 16px; border: 0; border-radius: 10px; background: #1677ff; color: #fff; font-weight: 600; cursor: pointer; }
+button:hover { background: #258bff; }
+input { flex: 1 1 260px; padding: 11px 14px; border-radius: 10px; border: 1px solid #2a3d5f; background: #0a1120; color: #fff; }
+ul { margin: 0; padding-left: 20px; line-height: 1.7; word-break: break-word; }
+code { background: #16233c; padding: 2px 6px; border-radius: 6px; }
+.sr { position: absolute; left: -9999px; }
+@media (max-width: 560px) { .card { margin: 12px; padding: 20px; } h1 { font-size: 24px; } }

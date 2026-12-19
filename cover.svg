@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Hyder AI OS cover art">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b14"/><stop offset="1" stop-color="#0b2a52"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#258bff"/><stop offset="1" stop-color="#38e1c6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1020" cy="320" r="190" fill="none" stroke="url(#acc)" stroke-width="3" opacity="0.7"/>
+  <circle cx="1020" cy="320" r="130" fill="none" stroke="#258bff" stroke-width="2" opacity="0.5"/>
+  <circle cx="1020" cy="320" r="58" fill="#0e3a6e" stroke="#38e1c6" stroke-width="2"/>
+  <text x="90" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="84" font-weight="700" fill="#ffffff">Hyder AI OS</text>
+  <rect x="94" y="285" width="220" height="6" rx="3" fill="url(#acc)"/>
+  <text x="90" y="355" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#c7d7ee">Experimental AI assistant UI — work in progress</text>
+  <text x="90" y="410" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#8fa8c8">React + Vite + Gemini (your own API key) · by CodeWithSyed786</text>
+  <text x="90" y="580" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#5f7594">Cover art — not a screenshot</text>
+</svg>

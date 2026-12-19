@@ -1,4 +1,46 @@
-# Hyder OS — Next-Gen Autonomous AI Desktop Operating System (v1.0.0 Final Release)
+# Hyder AI OS — experimental AI assistant UI (work in progress)
+
+![Hyder AI OS cover art](cover.svg)
+
+## Honest status (checked 2026-12-19)
+
+This is an **experimental / learning project**, not a finished operating system and not a
+working "Jarvis". Please read this before trying it:
+
+- **What is in the repo:** a React 19 + Vite + TypeScript web UI (`index.tsx` -> `App.tsx`,
+  panels in `components/`, services in `services/`) plus an optional Windows-only local
+  bridge in `desktop-commander/`. Scripts exist in `package.json`: `npm run dev`,
+  `npm run build`, `npm run lint` (typecheck), `npm run dev:all`.
+- **Verified in the Dec 2026 cleanup:** static check only — entry files, scripts and
+  folders exist as described. Dependencies were **not** installed and the app was **not**
+  built or run end-to-end, so a clean build is **unverified**. There is no lockfile, so
+  `npm install` may resolve newer package versions than the author used.
+- **Needs your own API key:** AI features use Google Gemini. Copy `.env.example` to `.env`
+  and set `GEMINI_API_KEY`. Without a key, AI features cannot work.
+- **Security warning:** `vite.config.ts` embeds `GEMINI_API_KEY` into the browser bundle,
+  so anyone who can load the built site can extract it. Use only a restricted/personal key,
+  run it locally, and never deploy it publicly with your key inside.
+- **Desktop automation:** the `desktop-commander/` bridge is Windows-oriented experimental
+  code. It was not tested in this cleanup and is not claimed to work. Treat any local
+  bridge that can run commands as high-risk: keep it on `127.0.0.1`, set your own token,
+  and never expose it to a network.
+- **Try the light demo first:** [`demo/index.html`](demo/index.html) is a plain-JavaScript
+  command-UI demo with fixed local replies. It is clearly a demo — no AI, no desktop
+  control, no key needed. Open it in a browser or serve the folder with any static server.
+
+### How to run the real app (unverified, your key required)
+
+```bash
+npm install
+cp .env.example .env   # then set GEMINI_API_KEY in .env
+npm run dev            # Vite dev server, http://localhost:3000
+```
+
+The sections below are the author's original design notes and goals. Where they describe
+capabilities, read them as **what the code attempts / planned**, not as verified working
+features.
+
+---
 
 [![Release](https://img.shields.io/badge/Release-v1.0.0--Final-success.svg)](./GITHUB_RELEASE_GUIDE.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg)](https://www.typescriptlang.org/)
@@ -7,13 +49,13 @@
 [![Gemini](https://img.shields.io/badge/Google_Gemini-3.8_Flash-orange.svg)](https://ai.google.dev/)
 [![Architecture](https://img.shields.io/badge/Architecture-Dual--Engine_Hybrid-emerald.svg)](./ARCHITECTURE.md)
 
-Hyder OS is a futuristic, JARVIS-inspired autonomous desktop AI operating system that combines cloud cognitive reasoning with native local computer interaction, real-time screen sharing, interactive SVG visual guidance overlays, self-healing process supervision, ultra-responsive multilingual voice (Roman Urdu/Urdu/English), and background skill intelligence.
+Original project notes (see Honest status above): an experimental assistant UI exploring voice, screen and local-bridge ideas with Gemini.
 
 > 📦 **Publishing to GitHub:** See [GITHUB_RELEASE_GUIDE.md](./GITHUB_RELEASE_GUIDE.md) or run `./publish-to-github.sh <repo-url>` (Linux/Mac) or `publish-to-github.bat <repo-url>` (Windows).
 
 ---
 
-## ⚡ Key Capabilities
+## ⚡ Design goals / what the code attempts (not verified working)
 
 - **Screen Intelligence & Visual Guidance:** Real-time Full HD screen sharing, camera streaming, and native desktop perception with Gemini 3.8 Flash. Directly draws interactive SVG directional arrows and numbered reticles over the UI.
 - **Desktop Commander Local Bridge:** Secure Node.js + WebSocket local gateway on `http://127.0.0.1:9742` enabling PowerShell execution, port conflict auditing, and Windows hardware telemetry.
@@ -56,7 +98,7 @@ cd desktop-commander
 npm install
 npm start
 ```
-*Listens on `http://127.0.0.1:9742` (Auth Token: `haider_commander_token_local`)*
+*Listens on `http://127.0.0.1:9742` (set your own local auth token — see `desktop-commander/.env.example`; never commit or publish a real token)*
 
 #### Terminal 2 — Hyder OS Web Interface:
 ```bash
