@@ -47,7 +47,6 @@ const commanderProc = spawn('node', ['server.js'], {
   env: {
     ...process.env,
     DESKTOP_COMMANDER_PORT: '9742',
-    DESKTOP_COMMANDER_TOKEN: 'haider_commander_token_local'
   },
   shell: isWin
 });

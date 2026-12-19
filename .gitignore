@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 .env
+desktop-commander/.env
+!.env.example
+!desktop-commander/.env.example
 .env.local
 .env.*.local
 *.tsbuildinfo
