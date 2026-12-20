@@ -15,7 +15,7 @@ if (-not (Test-Path "node_modules")) {
 }
 
 $env:DESKTOP_COMMANDER_PORT = if ($env:DESKTOP_COMMANDER_PORT) { $env:DESKTOP_COMMANDER_PORT } else { "9742" }
-$env:DESKTOP_COMMANDER_TOKEN = if ($env:DESKTOP_COMMANDER_TOKEN) { $env:DESKTOP_COMMANDER_TOKEN } else { "haider_commander_token_local" }
+if (-not $env:DESKTOP_COMMANDER_TOKEN) { Write-Host "[ERROR] DESKTOP_COMMANDER_TOKEN is not set. Copy .env.example to .env, set a strong random token, and load it into your environment first." -ForegroundColor Red; exit 1 }
 
 Write-Host "[STARTING] Haider Desktop Commander on port $env:DESKTOP_COMMANDER_PORT..." -ForegroundColor Green
 node server.js

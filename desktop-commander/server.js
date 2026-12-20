@@ -12,7 +12,11 @@ const { WindowsBridge } = require('./windowsBridge');
 const { SecurityPolicy } = require('./securityPolicy');
 
 const PORT = process.env.DESKTOP_COMMANDER_PORT || 9742;
-const AUTH_TOKEN = process.env.DESKTOP_COMMANDER_TOKEN || 'haider_commander_token_local';
+const AUTH_TOKEN = process.env.DESKTOP_COMMANDER_TOKEN;
+if (!AUTH_TOKEN) {
+  console.error('[FATAL] DESKTOP_COMMANDER_TOKEN is not set. Copy desktop-commander/.env.example to .env, set a strong random token there, and load it before starting (see README). Refusing to start without auth.');
+  process.exit(1);
+}
 const ALLOWED_WORKSPACES = (process.env.ALLOWED_WORKSPACES || process.cwd()).split(',');
 
 const app = express();

@@ -175,6 +175,6 @@
    - `HIGH_RISK` directives (e.g. process termination, filesystem deletes) are automatically intercepted and require explicit user authorization before execution.
    - Prohibited commands (e.g. destructive disk formats) are permanently blocked.
 2. **Local Token Authentication:**
-   - Every request to `http://127.0.0.1:9742` requires header `X-Commander-Token: haider_commander_token_local` or Bearer authentication.
+   - Every request to `http://127.0.0.1:9742` requires header `X-Commander-Token: <your-local-token> or Bearer authentication.
 3. **Sandbox Isolation (`sandboxService.ts`):**
    - New external tools discovered by the Skill Research Agent are tested in a mock sandbox environment before being promoted to the active registry.

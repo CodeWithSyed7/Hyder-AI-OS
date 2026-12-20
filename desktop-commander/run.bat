@@ -29,10 +29,14 @@ if not exist "node_modules\" (
 
 :: Set default environment variables if not provided
 if "%DESKTOP_COMMANDER_PORT%"=="" set DESKTOP_COMMANDER_PORT=9742
-if "%DESKTOP_COMMANDER_TOKEN%"=="" set DESKTOP_COMMANDER_TOKEN=haider_commander_token_local
+if "%DESKTOP_COMMANDER_TOKEN%"=="" (
+    echo [ERROR] DESKTOP_COMMANDER_TOKEN is not set. Copy .env.example to .env, set a strong random token, and load it into your environment first.
+    pause
+    exit /b 1
+)
 
 echo [STARTING] Launching Desktop Commander on port %DESKTOP_COMMANDER_PORT%...
-echo [INFO] Authentication token: %DESKTOP_COMMANDER_TOKEN%
+echo [INFO] Authentication token: set via environment (not printed)
 echo.
 
 node server.js

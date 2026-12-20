@@ -26,9 +26,9 @@ export class DesktopCommanderClient {
   };
 
   constructor() {
-    this.port = parseInt(localStorage.getItem('haider_dc_port') || '9742', 10);
-    this.host = localStorage.getItem('haider_dc_host') || '127.0.0.1';
-    this.token = localStorage.getItem('haider_dc_token') || 'haider_commander_token_local';
+    this.port = parseInt(localStorage.getItem('haider_dc_port') || '', 10);
+    this.host = localStorage.getItem('haider_dc_host') || '';
+    this.token = localStorage.getItem('haider_dc_token') || '';
     
     // Start health heartbeat checks
     this.checkHealth();

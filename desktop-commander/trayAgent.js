@@ -8,7 +8,8 @@ const http = require('http');
 const { exec, spawn } = require('child_process');
 
 const PORT = process.env.DESKTOP_COMMANDER_PORT || 9742;
-const TOKEN = process.env.DESKTOP_COMMANDER_TOKEN || 'haider_commander_token_local';
+const TOKEN = process.env.DESKTOP_COMMANDER_TOKEN || '';
+if (!TOKEN) console.warn('[WARN] DESKTOP_COMMANDER_TOKEN is not set; bridge requests will be rejected. Set it in your local .env.');
 const APP_URL = 'http://localhost:3000';
 
 console.log('====================================================');

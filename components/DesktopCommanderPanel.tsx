@@ -74,8 +74,8 @@ export const DesktopCommanderPanel: React.FC = () => {
   const [copiedScript, setCopiedScript] = useState(false);
   const [emergencyActive, setEmergencyActive] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
-  const [tokenInput, setTokenInput] = useState(localStorage.getItem('haider_dc_token') || 'haider_commander_token_local');
-  const [portInput, setPortInput] = useState(localStorage.getItem('haider_dc_port') || '9742');
+  const [tokenInput, setTokenInput] = useState(localStorage.getItem('haider_dc_token') || '');
+  const [portInput, setPortInput] = useState(localStorage.getItem('haider_dc_port') || '');
 
   // Local terminal tasks categorized by High, Medium, and Low priority with reordering
   const [localTasks, setLocalTasks] = useState<LocalTaskItem[]>(() => {
