@@ -253,7 +253,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="relative w-full h-screen flex flex-col overflow-hidden text-[#EAFBFF] max-w-[1920px] mx-auto">
+    <div className="relative w-full h-dvh flex flex-col overflow-hidden text-[#EAFBFF] max-w-[1920px] mx-auto">
       {/* Sleek Minimal Header */}
       <header className="h-14 sm:h-16 mx-2 sm:mx-6 md:mx-8 lg:mx-12 mt-2 sm:mt-3 md:mt-4 lg:mt-6 flex items-center justify-between px-3 sm:px-6 md:px-8 z-[100] glass-panel rounded-full bg-white/5 border-white/5 backdrop-blur-3xl shadow-2xl shrink-0">
         <div className="flex items-center gap-3 sm:gap-6 md:gap-8">
